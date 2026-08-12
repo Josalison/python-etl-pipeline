@@ -32,3 +32,15 @@ def extrair_dados_livros(cards_html) -> dict:
         "estoque": estoque
     }
     
+def raspar_site_html(url_base: str)->list[dict]:
+    html = buscar_html(url_base)
+    if not html:
+        return []
+    soup = BeautifulSoup(html, "html.parser")
+    cards_livros = soup.find_all("article", class_="product_pod")
+    dataset = []
+    for cards in cards_livros:
+        dados = extrair_dados_livros(cards)
+        dataset.append(dados)
+    return dataset
+
