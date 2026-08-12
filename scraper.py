@@ -1,7 +1,9 @@
+#bibliotecas
 import time
 import requests
 from bs4 import BeautifulSoup
 
+#funcão de busca
 def buscar_html(url:str)->str|None:
     headers = {
         "user-agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -17,6 +19,7 @@ def buscar_html(url:str)->str|None:
         print(f"[ERRO DE REDE] Falha ao acessar {url}: {e}")
         return None
 
+#função de extração
 def extrair_dados_livros(cards_html) -> dict:
     titulo_elemento = cards_html.find("h3").find("a")
     titulo = titulo_elemento["title"] if titulo_elemento else "N/A"
@@ -31,7 +34,8 @@ def extrair_dados_livros(cards_html) -> dict:
         "preco": preco,
         "estoque": estoque
     }
-    
+
+#função de raspagem
 def raspar_site_html(url_base: str)->list[dict]:
     html = buscar_html(url_base)
     if not html:
@@ -44,3 +48,12 @@ def raspar_site_html(url_base: str)->list[dict]:
         dataset.append(dados)
     return dataset
 
+#main
+if __name__ == "__main__":
+    URL_ALVO = "http://books.toscrape.com/"
+    print("[START] Iniciando pipeline de scraping...")
+    resultado = raspar_site_html(URL_ALVO)
+    print(f"\n✅ Concluído! {len(resultado)} itens extraídos com sucesso:\n")
+    for item in resultado[:5]:
+        print(item)
+    
