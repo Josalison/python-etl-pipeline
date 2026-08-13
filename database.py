@@ -13,13 +13,30 @@ def salvar_banco_sqlite(dataset: list[dict], nome_banco: str = "estante.db"):
 
 
     for livro in dataset:
-        cursor.execute("""INSERT OR REPLACE INTO livros (titulo, preco, estoque)
+        cursor.execute("""INSERT OR IGNORE INTO livros (titulo, preco, estoque)
         VALUES (?, ?, ?) """,
         (livro["titulo"], livro["preco"], livro["estoque"]))
     conn.commit()
     conn.close( )
 
     print(f"[BANCO DE DADOS] processamento concluido! {dataset} itens analisados em {nome_banco}" )
+
+def contar_total_de_livros(nome_banco: str = "estante.db")->int:
+    conn = sqlite3.connect(nome_banco)
+    cursor = conn.cursor()
+
+    cursor.execute("""CREATE TABLE IF NOT EXISTS livros (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo TEXT NOT NULL UNIQUE,
+    preco TEXT NOT NULL,
+    estoque BOOLEAN NOT NULL)"""
+                )
+    
+    cursor.execute("SELECT COUNT(*) FROM livros")
+    total = cursor.fetchone()[0]
+    conn.close()
+    return total
+    
 
 if __name__ == "__main__":
     print("🧪 Testando a inteligência anti-duplicidade do Banco...")
